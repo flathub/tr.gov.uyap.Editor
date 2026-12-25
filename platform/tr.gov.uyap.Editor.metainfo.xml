@@ -14,7 +14,7 @@
   <summary xml:lang="tr">UDF belgelerini düzenle ve görüntüle</summary>
 
   <metadata_license>CC-BY-4.0</metadata_license>
-  <project_license>LicenseRef-proprietary</project_license>
+  <project_license>LicenseRef-proprietary=https://uyap.gov.tr/UYAP-Editor</project_license>
 
   <supports>
     <control>pointing</control>
