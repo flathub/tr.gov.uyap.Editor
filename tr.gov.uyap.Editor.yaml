@@ -17,6 +17,8 @@ finish-args:
   - --filesystem=xdg-documents
   - --persist=.
   - --env=JAVA_HOME=/app/jre
+  # OpenJDK only looks for libpcsclite in the system library directories
+  - --env=JAVA_TOOL_OPTIONS=-Dsun.security.smartcardio.library=/app/lib/libpcsclite.so.1
 
 modules:
   - name: openjdk
@@ -24,10 +26,41 @@ modules:
     build-commands:
       - /usr/lib/sdk/openjdk11/install.sh
 
+  # client library only, pcscd runs on the host
+  - name: pcsc-lite
+    buildsystem: meson
+    config-opts:
+      - --libdir=lib
+      - -Dlibsystemd=false
+      - -Dlibudev=false
+      - -Dpolkit=false
+      - -Dusb=false
+      - -Dserial=false
+    cleanup:
+      - /bin
+      - /sbin
+      - /include
+      - /lib/pkgconfig
+      - /lib/systemd
+      - /share/doc
+      - /share/man
+      - /share/polkit-1
+      - /etc
+      - /sysusers.d
+    sources:
+      - type: archive
+        url: https://pcsclite.apdu.fr/files/pcsc-lite-2.5.4.tar.xz
+        sha256: 23b1c644ab4f13269d3a9ff26734f473f622deff6ed60492171a9a25f603f078
+        x-checker-data:
+          type: html
+          url: https://pcsclite.apdu.fr/files/
+          version-pattern: pcsc-lite-(\d+(?:\.\d+)+)\.tar\.xz
+          url-template: https://pcsclite.apdu.fr/files/pcsc-lite-$version.tar.xz
+
   - name: uyapeditor
     buildsystem: simple
     build-commands:
-      - mkdir /app/bin
+      - mkdir -p /app/bin
       - install -Dm644 ${FLATPAK_ID}.desktop -t /app/share/applications/
       - install -Dm644 ${FLATPAK_ID}.Template.desktop -t /app/share/applications/
       - install -Dm644 ${FLATPAK_ID}.metainfo.xml -t /app/share/metainfo/
